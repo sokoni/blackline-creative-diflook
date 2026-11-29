@@ -52,7 +52,7 @@ export default function Navbar({ variant }) {
 
           <Link to="/services" className={`blc-nav-link ${isActive('/services') ? 'active' : ''}`}>SERVICES</Link>
 
-          {/* PROJECTS Dropdown */}
+          {/* PROJECTS Dropdown (hidden while unfinished)
           <div className="blc-nav-dropdown">
             <Link to="/projects" className={`blc-nav-link blc-dropdown-trigger ${isActive('/projects') || isActive('/work') ? 'active' : ''}`}>
               PROJECTS
@@ -62,6 +62,7 @@ export default function Navbar({ variant }) {
               <Link to="/case-study">CASE STUDY</Link>
             </div>
           </div>
+          */}
 
           <Link to="/about" className={`blc-nav-link ${isActive('/about') ? 'active' : ''}`}>ABOUT US</Link>
           <Link to="/contact" className={`blc-nav-link ${isActive('/contact') ? 'active' : ''}`}>CONTACT</Link>
@@ -101,8 +102,10 @@ export default function Navbar({ variant }) {
             <Link to="/strategy" className="blc-mobile-link" style={{ paddingLeft: '20px', fontSize: '18px', opacity: 0.8 }}>└ STRATEGY</Link>
             <Link to="/creativity" className="blc-mobile-link" style={{ paddingLeft: '20px', fontSize: '18px', opacity: 0.8 }}>└ CREATIVITY</Link>
             <Link to="/services" className="blc-mobile-link">SERVICES</Link>
+            {/* Hidden while unfinished
             <Link to="/projects" className="blc-mobile-link">PROJECTS</Link>
             <Link to="/case-study" className="blc-mobile-link" style={{ paddingLeft: '20px', fontSize: '18px', opacity: 0.8 }}>└ CASE STUDY</Link>
+            */}
             <Link to="/about" className="blc-mobile-link">ABOUT US</Link>
             <Link to="/contact" className="blc-mobile-link">CONTACT</Link>
           </div>
