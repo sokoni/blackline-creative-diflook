@@ -14,11 +14,7 @@ export default function Home() {
       <section className="hero">
 
         <h1>
-          Building brands
-          <br />
-          that get found
-          <br />
-          and remembered<span className="pink-dot">.</span>
+          Let's give your business a personality of its own<span className="pink-dot">.</span>
         </h1>
 
         <div className="brand-line">
