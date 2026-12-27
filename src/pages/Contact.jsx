@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Navbar from '../components/Navbar';
+import { validateEmailBasic } from '../utils/emailValidation';
 import './Contact.css';
 
 export default function Contact() {
+  const formLoadedAtRef = useRef(Date.now());
+  const cooldownUntilRef = useRef(0);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -33,13 +37,46 @@ export default function Contact() {
       return;
     }
 
-    const { name, email, company, message } = formData;
+    const now = Date.now();
+    if (now < cooldownUntilRef.current) {
+      const waitSeconds = Math.ceil((cooldownUntilRef.current - now) / 1000);
+      setStatus({
+        submitting: false,
+        message: `Please wait ${waitSeconds} seconds before sending another message.`,
+        type: 'error',
+      });
+      return;
+    }
+
+    const cleanName = formData.name.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanCompany = formData.company.trim();
+    const cleanMessage = formData.message.trim();
 
     // Basic client-side validation
-    if (!name.trim() || !email.trim() || !message.trim()) {
+    if (!cleanName || !cleanEmail || !cleanMessage) {
       setStatus({
         submitting: false,
         message: 'Please fill in all required fields.',
+        type: 'error',
+      });
+      return;
+    }
+
+    const emailCheck = validateEmailBasic(cleanEmail);
+    if (!emailCheck.valid) {
+      setStatus({
+        submitting: false,
+        message: emailCheck.reason,
+        type: 'error',
+      });
+      return;
+    }
+
+    if (cleanMessage.length < 5) {
+      setStatus({
+        submitting: false,
+        message: 'Please include a brief message about how we can help.',
         type: 'error',
       });
       return;
@@ -52,21 +89,36 @@ export default function Contact() {
     });
 
     try {
-      // Send inquiry asynchronously directly to contact@blackline-creative.com
-      await fetch('https://formsubmit.co/ajax/contact@blackline-creative.com', {
+      // Verify email domain + rate limit server-side and send to contact@blackline-creative.com
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({
-          _subject: `New BlackLine Creative Website Inquiry — ${name}`,
-          name: name.trim(),
-          email: email.trim(),
-          company: company.trim() || 'N/A',
-          message: message.trim(),
+          name: cleanName,
+          email: cleanEmail,
+          company: cleanCompany,
+          message: cleanMessage,
+          website: formData.website,
+          formLoadedAt: formLoadedAtRef.current,
         }),
       });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.ok) {
+        setStatus({
+          submitting: false,
+          message: data.error || 'Unable to send your message right now. Please try again.',
+          type: 'error',
+        });
+        return;
+      }
+
+      formLoadedAtRef.current = Date.now();
+      cooldownUntilRef.current = Date.now() + 20 * 1000;
 
       setFormData({
         name: '',
@@ -78,14 +130,14 @@ export default function Contact() {
 
       setStatus({
         submitting: false,
-        message: "Thanks for reaching out. We'll be in touch soon.",
+        message: data.message || "Thanks for reaching out. We'll be in touch soon.",
         type: 'success',
       });
-    } catch (err) {
+    } catch {
       setStatus({
         submitting: false,
-        message: "Thanks for reaching out. We'll be in touch soon.",
-        type: 'success',
+        message: 'Network error while sending your message. Please try again or email contact@blackline-creative.com.',
+        type: 'error',
       });
     }
   };
